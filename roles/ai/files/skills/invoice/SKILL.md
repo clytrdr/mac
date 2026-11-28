@@ -1,7 +1,13 @@
 ---
 name: invoice
-description: Rename invoice and credit card statement PDFs, then upload them to Google Drive when supported.
+description: Rename invoice and credit card statement PDFs and upload them to Google Drive with the gdrive CLI.
 ---
+
+## Google Drive setup
+
+This skill uses the `gdrive` CLI from the `gdrive` skill. Before running any `gdrive` command, read the `gdrive` skill and run its setup script once so `gdrive` is on `PATH`. After setup, run bare `gdrive`.
+
+If `gdrive` needs sign-in, follow the authentication steps in the `gdrive` skill. Do not install plugins, extensions, or accounts without explicit approval. If `gdrive` is not available in the current environment, continue with local renaming and skip the Google Drive steps.
 
 ## Read and classify
 
@@ -13,6 +19,23 @@ Read each PDF with an available PDF reader or local read-only text extractor. Fo
 - **Statement:** A monthly credit card statement from an issuer, listing multiple transactions. Common labels: `ご利用明細`, `ご請求明細`, `Statement`, `明細書`.
 
 Ask the user about unclear document types or required fields. Do not guess.
+
+## Check past filenames
+
+Before proposing new filenames, read existing filenames in Google Drive so new names match past conventions.
+
+1. Find the `invoice` folder:
+   ```bash
+   gdrive readonly search --name-exact "invoice" --type folder
+   ```
+2. List the folder tree:
+   ```bash
+   gdrive readonly tree <invoice_folder_id>
+   ```
+3. Reuse the exact `company`, `service`, and `issuer` values from past filenames for the same vendor or card issuer.
+4. If past files use more than one name for the same vendor or service, use the most recent consistent name and note the difference when asking for rename approval.
+
+If `gdrive` is not available, skip this section and tell the user that past filenames were not checked.
 
 ## Filenames
 
@@ -49,62 +72,35 @@ Never change file contents or delete files. Keep every local file after upload.
 
 Use `invoice/{YYYY}/{MM}` as the target folder. Take the year and month from the new filename. Both `20260731_...pdf` and `202607_amex.pdf` go to `invoice/2026/07`.
 
-### Check capabilities
+If `gdrive` is not available, stop here. Keep the local files and tell the user the target folder for each file.
 
-The upload needs two MCP servers:
+### Find or create the folder
 
-- **Drive connector:** Searches folders and checks uploads. Example: the claude.ai Google Drive connector (`search_files`).
-- **chrome-devtools MCP:** Controls the user's running Chrome signed in to Google. The upload uses `new_page`, `take_snapshot`, `click`, `upload_file`, `wait_for`, and `close_page`.
+1. Find `invoice`, then its `YYYY` child, then its `MM` child. Limit child searches to the parent folder ID:
+   ```bash
+   gdrive readonly search --parent-id <parent_id> --name-exact "<name>" --type folder
+   ```
+2. If `YYYY` or `MM` is missing, ask the user before creating it. With approval, create the folder:
+   ```bash
+   gdrive mutate mkdir "<name>" --parent <parent_id>
+   ```
+3. Check the target `MM` folder for the exact filename:
+   ```bash
+   gdrive readonly search --parent-id <mm_folder_id> --name-exact "<filename>"
+   ```
+   If the file already exists, stop and ask before uploading that file. Never overwrite a file without explicit approval.
 
-Before the upload, call `list_pages` once. If it lists the open tabs, the connection works. If it fails, do not try other browser tools. Read "If chrome-devtools does not work".
+### Upload
 
-Do not upload with a Drive connector that takes only base64 content, such as `create_file`. Never send a base64-encoded PDF as conversation text or a tool argument. A small PDF uses over 100k tokens that way.
-
-Do not install, enable, or connect plugins, extensions, accounts, or services without explicit approval.
-
-### Find the folder
-
-1. Find `invoice`, then its `YYYY` child, then its `MM` child. Limit child searches to the parent folder ID. If a folder is missing, ask before you create it. With approval, create a folder in the Drive web page with the `New` button and `New folder`. Otherwise, ask the user to create the folder or choose an existing folder.
-2. Search the target folder for the exact filename. If it exists, stop and ask before uploading that file. Never overwrite a file without explicit approval.
-3. Show each local file and its target folder. Ask once for approval before the first upload. One approval can cover all files shown.
-
-### Upload with chrome-devtools
-
-The `upload_file` tool can take an element that opens a file picker. It catches the picker and sets the file. Because of this, the Drive menu item `File upload` works directly. Verified on 2026-11-23.
-
-1. Open a new page with `new_page` at `https://drive.google.com/drive/folders/<MM folder id>`.
-2. Take a snapshot. Click the `New` button. The English name is `New` and the Japanese name is `新規`.
-3. Take a snapshot. Find the menu item `File upload` (`ファイルのアップロード`). Call `upload_file` with its uid and the absolute path of the renamed PDF.
-4. Call `wait_for` with the filename and a 15-second timeout. Check that the upload dialog says the upload is complete.
-5. Do not upload the same file again only because `wait_for` timed out. The upload may still be running. Go to "Verify".
-
-For multiple files, repeat steps 2 to 4 for each file on the same page. You can also pass several paths in one `upload_file` call. Close the page with `close_page` after all uploads.
-
-`upload_file` accepts only files inside the Claude Code working directories. The PDFs are in the current directory, so this is usually not a problem. Do not copy files to other locations to bypass this limit.
+1. Show each local file and its target folder (`invoice/{YYYY}/{MM}`). Ask once for approval before the first upload. One approval can cover all files shown.
+2. Upload each approved file with its exact absolute path:
+   ```bash
+   gdrive mutate upload "<absolute_path>" --parent <mm_folder_id>
+   ```
+3. Do not run `gdrive mutate upload` again if a command times out or returns an unclear error. Go to "Verify" first.
 
 ### Verify
 
-Search the target folder with the Drive connector. Check that each filename appears exactly once and that its `fileSize` matches the local file size. The upload action alone does not prove success. If verification fails, wait once and check again. Do not upload again when the result is unclear.
-
-### If chrome-devtools does not work
-
-Do not switch to another browser tool or try workarounds. Stop the upload. Keep the local files. Tell the user the target folder for each file. Then ask the user to check the setup below, based on the error.
-
-| Error | Check |
-|---|---|
-| `Could not connect to Chrome`, or `DevToolsActivePort` with `EPERM` / `Operation not permitted` | macOS blocks the terminal app from reading Chrome data. In System Settings > Privacy & Security > Files & Folders, open the terminal app (for example, Ghostty or PyCharm) and turn on `Google Chrome`. If that item is not there, give the app Full Disk Access. Restart the terminal app after the change. |
-| `Could not connect to Chrome`, and the user can read `DevToolsActivePort` | Remote debugging is off, or Chrome is not running. Start Chrome and turn on remote debugging at `chrome://inspect/#remote-debugging`. |
-| chrome-devtools tools are not available | The MCP server is not configured or not running. Check it with `/mcp` in Claude Code. |
-| `is not within any of the configured workspace roots` | The PDF is outside the Claude Code working directories. Start Claude Code in the directory that has the PDFs. |
-| The Drive page shows a sign-in page | Chrome is not signed in to Google. Ask the user to sign in. |
-| `New` or `File upload` is missing from the snapshot | The Drive page changed. Ask the user to upload the file manually. |
-
-The user can test the first item in a terminal:
-
-```bash
-head -1 "$HOME/Library/Application Support/Google/Chrome/DevToolsActivePort"
-```
-
-A port number such as `9222` means the terminal app can read the file.
+Check the target folder with `gdrive readonly ls <mm_folder_id> --json`. Confirm that each uploaded filename appears once and that its byte size matches the local file size. If verification fails, check once more before reporting the error. Do not upload the file again when the result is unclear.
 
 Report each rename and its upload status: completed, skipped, or left for manual upload.

@@ -93,6 +93,13 @@ ai_claude_allowed_rules:
   - Bash(ansible-playbook * --check*)
   - Bash(ansible-playbook * --syntax-check*)
 
+# Extra Antigravity allow rules. They allow read-only Google Drive commands
+# and the gdrive plugin setup check. Mutating commands still prompt.
+ai_agy_allowed_rules:
+  - command(gdrive readonly)
+  - >-
+    command({{ ansible_facts.env.HOME }}/.gemini/config/plugins/gdrive/skills/gdrive/scripts/gdrive --version)
+
 # Folded for yaml[line-length]. YAML joins these lines with spaces.
 ai_claude_status_line_command: >-
   input=$(cat);
@@ -144,6 +151,7 @@ ai_json_settings:
           {{ ai_allowed_commands
              | map('regex_replace', '^(.*)$', 'command(\1)') | list
              + ['read_url(*)']
+             + ai_agy_allowed_rules
              + ai_mcp_server_names
              | map('regex_replace', '^(.*)$', 'mcp(\1/*)') | list
              + ai_workspace_dirs
