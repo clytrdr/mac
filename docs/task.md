@@ -10,9 +10,7 @@ macOS環境構築（Ansible）のタスク。アイデアは[Ideas](idea.md)に
 
 - Zed の日常開発向け設定を調整し、`roles/zed/files/zed/` に随時コミット
 
-## Waiting
-
-### PyCharm 契約満了（8月）・完全移行後
+### PyCharm 完全移行（期限: 2026-12-06）
 
 参考: `../back/docs/zed_marimo_migration.md`
 
@@ -24,3 +22,5 @@ macOS環境構築（Ansible）のタスク。アイデアは[Ideas](idea.md)に
 - `roles/ghostty/` のテーマ（`JetBrains Darcula`）やコメントの PyCharm 参照を Zed に合わせるか検討
 - `roles/git/templates/gitignore_global.j2` の JetBrains 除外設定を残すか整理するか判断
 - `roles/zed/tasks/main.yml` の配布方式（シンボリックリンク維持 or `ghostty` と同じ `copy`/`template` 方式）を確定
+
+## Waiting
