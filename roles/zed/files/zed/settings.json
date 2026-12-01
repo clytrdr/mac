@@ -32,7 +32,11 @@
     "font_weight": 400.0,
     "font_size": 15.0
   },
+  "preview_tabs": {
+    "enabled": false
+  },
   "project_panel": {
+    "auto_reveal_entries": false,
     "default_width": 250.0,
     "dock": "left"
   },
