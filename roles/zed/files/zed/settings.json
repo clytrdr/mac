@@ -22,7 +22,10 @@
   },
   "disable_ai": true,
   "git": {
-    "date_format": "locale"
+    "date_format": "locale",
+    "inline_blame": {
+      "enabled": false
+    }
   },
   "proxy": "",
   "terminal": {
