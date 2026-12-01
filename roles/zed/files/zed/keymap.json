@@ -33,5 +33,11 @@
     "bindings": {
       "cmd-1": "project_panel::Toggle"
     }
+  },
+  {
+    "context": "!Terminal",
+    "bindings": {
+      "cmd-shift-c": "workspace::CopyPath"
+    }
   }
 ]

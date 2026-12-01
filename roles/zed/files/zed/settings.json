@@ -7,6 +7,10 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "icon_theme": "Catppuccin Mocha",
+  "auto_install_extensions": {
+    "catppuccin-icons": true
+  },
   "suggest_extensions": false,
   "git_panel": {
     "dock": "left"
