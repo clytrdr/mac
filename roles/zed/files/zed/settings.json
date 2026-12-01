@@ -38,13 +38,16 @@
   },
   "file_scan_exclusions": [
     "...",
+    "**/.angular",
     "**/.ansible",
     "**/.idea",
     "**/.mypy_cache",
     "**/.pytest_cache",
     "**/.ruff_cache",
     "**/.venv",
+    "**/.wrangler",
     "**/__pycache__",
+    "**/dist",
     "**/node_modules"
   ],
   "project_panel": {
