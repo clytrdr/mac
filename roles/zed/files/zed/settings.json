@@ -32,9 +32,21 @@
     "font_weight": 400.0,
     "font_size": 15.0
   },
+  "default_open_behavior": "new_window",
   "preview_tabs": {
     "enabled": false
   },
+  "file_scan_exclusions": [
+    "...",
+    "**/.ansible",
+    "**/.idea",
+    "**/.mypy_cache",
+    "**/.pytest_cache",
+    "**/.ruff_cache",
+    "**/.venv",
+    "**/__pycache__",
+    "**/node_modules"
+  ],
   "project_panel": {
     "auto_reveal_entries": false,
     "default_width": 250.0,
