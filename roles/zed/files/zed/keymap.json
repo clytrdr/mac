@@ -39,5 +39,29 @@
     "bindings": {
       "cmd-shift-c": "workspace::CopyPath"
     }
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "cmd-b": "editor::GoToDefinition",
+      "alt-space": "editor::GoToDefinitionSplit"
+    }
+  },
+  {
+    "context": "Editor",
+    "unbind": {
+      "alt-f12": "editor::GoToDefinitionSplit"
+    }
+  },
+  {
+    "bindings": {
+      "alt-f12": "terminal_panel::Toggle"
+    }
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "ctrl-`": "terminal_panel::Toggle"
+    }
   }
 ]
