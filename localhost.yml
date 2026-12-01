@@ -30,3 +30,4 @@
     - { role: ai, tags: ai }
     - { role: ghostty, tags: ghostty }
     - { role: vim, tags: vim }
+    - { role: zed, tags: zed }

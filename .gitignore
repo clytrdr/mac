@@ -17,3 +17,7 @@
 # --- AI tool local files ---
 # Shared agent rules live in AGENTS.md, so all of .claude/ stays local.
 /.claude/
+
+# --- Zed ---
+# Zed stores a binary LMDB database under prompts/ inside the linked config directory.
+/roles/zed/files/zed/prompts/

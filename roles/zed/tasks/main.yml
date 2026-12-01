@@ -1,0 +1,37 @@
+- name: Install Zed via Homebrew Cask
+  community.general.homebrew_cask:
+    name: zed
+    state: latest
+
+- name: Ensure XDG config directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.config"
+    state: directory
+    mode: '0755'
+  check_mode: false
+
+- name: Check current Zed config path
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.config/zed"
+  register: zed_config_path
+
+# Replace a plain directory before linking because the file module does not
+# convert a directory into a symlink.
+- name: Remove plain Zed config directory before linking
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.config/zed"
+    state: absent
+  when:
+    - zed_config_path.stat.exists
+    - zed_config_path.stat.isdir
+    - not zed_config_path.stat.islnk
+
+# Link the whole directory because Zed replaces files on save and can break
+# single-file symlinks. Skip in check mode while a plain directory still exists,
+# because the removal task above did not run.
+- name: Link Zed config directory
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/zed"
+    dest: "{{ ansible_facts.env.HOME }}/.config/zed"
+    state: link
+  when: not (ansible_check_mode and zed_config_path.stat.isdir | default(false) and not zed_config_path.stat.islnk | default(false))
