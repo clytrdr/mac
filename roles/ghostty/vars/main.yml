@@ -1,6 +1,6 @@
 ghostty_font_family: UDEV Gothic 35NF
 ghostty_font_size: 15
-ghostty_theme: JetBrains Darcula
+ghostty_theme: Gruvbox Material Dark
 ghostty_shell: /bin/zsh
 ghostty_copy_on_select: false
 ghostty_link_url: true

@@ -1,10 +1,10 @@
 # Primary font face used for terminal text rendering
 font-family = {{ ghostty_font_family }}
 
-# Font size in points (matching PyCharm terminal: 15.0)
+# Font size in points (matching Zed terminal: 15.0)
 font-size = {{ ghostty_font_size }}
 
-# Color theme with automatic dark/light mode switching based on system appearance
+# Color theme
 theme = {{ ghostty_theme }}
 
 # Default shell to launch when opening a new terminal window
@@ -13,7 +13,7 @@ command = {{ ghostty_shell }}
 # Disable shell integration (prompt marks, cursor override, etc.)
 shell-integration = none
 
-# Disable automatic clipboard copy when text is selected (matching PyCharm: "Copy to clipboard on selection" OFF)
+# Disable automatic clipboard copy when text is selected
 copy-on-select = {{ ghostty_copy_on_select | lower }}
 
 # Cursor shape: block (full character width), bar (thin line), or underline
