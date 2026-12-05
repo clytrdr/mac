@@ -6,7 +6,7 @@ Apply current, widely recommended Python practices. Do not invent project-specif
 
 ## Test files
 
-For a pytest test file, the conventions in the `pythontests` skill take priority over general practice. That skill is next to this skill: `../pythontests/SKILL.md` from the `reviewcode` directory. Read it before you report a finding on a test file. Report a deviation from those conventions as a finding. Do not report a pattern the skill asks for, such as a test with no docstring.
+For a pytest test file, the conventions in the `reviewtest` skill take priority over general practice. Read `../reviewtest/SKILL.md` and `../reviewtest/references/python.md` (from the `reviewcode` directory) before you report a finding on a test file. Report a deviation from those conventions as a finding. Do not report a pattern the skill asks for, such as a test with no docstring.
 
 ## Notebooks
 

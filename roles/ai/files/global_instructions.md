@@ -19,6 +19,9 @@ This style applies to documentation, code comments, docstrings, commit messages,
 - Standard technical terms (ML, programming) are fine. Keep everything else at a simple reading level.
 - Use prose when ideas connect. Use bullets for lists of separate items.
 
+## Markdown
+- Do not use checkboxes (`- [ ]`) for task lists. Use plain bullet points (`- `) instead. The user deletes completed task lines directly.
+
 ## Memory Policy
 - Do not write to the assistant's persistent memory by default.
 - Put persistent rules and conventions in the project's AGENTS.md file. All AI tools share this file. Do not use tool-specific memory.

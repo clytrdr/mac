@@ -33,6 +33,8 @@ Review the files and directories from the user request. Then apply approved fixe
    | `.html`, `.htm` | `references/html.md` |
    | `Dockerfile`, `Dockerfile.*`, `*.dockerfile`, `compose*.yaml`, `compose*.yml`, `docker-compose*.yaml`, `docker-compose*.yml`, `cloudbuild.yaml`, `.dockerignore`, `.gcloudignore` | `references/docker.md` |
    | anything else (including `.md`, `.sh`, `.tf`, `.yml`, `.yaml`, `.json`, `.toml`, `.ini`, `.cfg`, `.conf`, `.j2`) | none — common checks only |
+
+   If the list includes test files, also read `../reviewtest/SKILL.md` (from the `reviewcode` directory) and any matching reference in `../reviewtest/references/`. Those conventions take priority over general practice for test files.
 5. Read and review each file completely.
    Apply common checks. Check for bugs and for security, performance, readability, and maintainability problems.
    Apply the simplification checks described below.

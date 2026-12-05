@@ -6,6 +6,10 @@ If the project has an `eslint.config.js` or a `tsconfig.json`, read it first. It
 
 In addition, apply current, widely recommended TypeScript practices. Do not invent project-specific rules.
 
+## Test files
+
+For a TypeScript or JavaScript test file, the conventions in the `reviewtest` skill take priority over general practice. Read `../reviewtest/SKILL.md` and `../reviewtest/references/typescript.md` (from the `reviewcode` directory) before you report a finding on a test file. Report a deviation from those conventions as a finding. Do not report a pattern the skill asks for, such as instantiating an Angular component with `Injector.create` and `runInInjectionContext` instead of `TestBed`.
+
 ## Angular
 
 Applies when `angular.json` exists at the project root.
