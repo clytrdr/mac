@@ -24,7 +24,6 @@ homebrew_cask_packages:
   - name: miniconda
     become: true
   - name: adguard
-  - name: pycharm
   - name: font-udev-gothic-nf
   - name: tradingview
   - name: shottr

@@ -26,6 +26,8 @@
     - zed_config_path.stat.isdir
     - not zed_config_path.stat.islnk
 
+# Keep the symlink approach for now while Zed settings still change often.
+# Switch to copy or template deployment later, like the ghostty role.
 # Link the whole directory because Zed replaces files on save and can break
 # single-file symlinks. Skip in check mode while a plain directory still exists,
 # because the removal task above did not run.

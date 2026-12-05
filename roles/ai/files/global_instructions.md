@@ -3,7 +3,7 @@
 ## Language Preference
 - **Communication Language:** Japanese
 - The AI assistant must strictly communicate with the user in Japanese.
-- The user uses PyCharm as their IDE.
+- The user uses Zed as their IDE.
 
 ## English Writing Style
 This style applies to documentation, code comments, docstrings, commit messages, and generated documents (Markdown, HTML).

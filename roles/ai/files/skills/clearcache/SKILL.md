@@ -14,8 +14,6 @@ du -sh ~/Library/Application\ Support/* 2>/dev/null | sort -rh | head -10
 find ~/Code -maxdepth 3 -type d \( -name .tox -o -name .mypy_cache -o -name .pytest_cache \) -prune -exec du -sh {} + 2>/dev/null | sort -rh
 tmutil listlocalsnapshots /
 brew cleanup --prune=all --dry-run
-defaults read /Applications/PyCharm.app/Contents/Info.plist CFBundleShortVersionString
-du -sh ~/Library/Caches/JetBrains/* ~/Library/Application\ Support/JetBrains/* 2>/dev/null
 ```
 
 ## Cleanup targets
@@ -34,15 +32,12 @@ Prefer the owning tool's cleanup command. Otherwise, remove only the approved di
 | Homebrew | `~/Library/Caches/Homebrew` | `brew cleanup --prune=all` | Rebuildable caches |
 | Project caches and tox environments | `<project>/{.mypy_cache,.pytest_cache,.tox}` | Remove directory | Rebuildable caches |
 | node-gyp, puccinialin, Cypress, Playwright | `~/Library/Caches/{node-gyp,puccinialin,Cypress,ms-playwright,ms-playwright-go}` | Remove directory | Downloaded binaries |
-| JetBrains old versions | See below | Remove directory | JetBrains old versions |
 
 Braces in the table list alternative paths.
 
 **npm:** `npm cache clean --force` clears only `_cacache`. `content-v2` and `index-v5` are inside `_cacache`, not directly under `~/.npm`.
 
 **Homebrew:** The cleanup command also removes old formula versions and other files outside the cache. Report any paths in the dry-run output that are outside `~/Library/Caches/Homebrew`.
-
-**JetBrains:** Compare the PyCharm version with the cache and support directory names. Only offer directories older than the installed version, in either location. If none exist, report that and omit JetBrains from the cleanup options.
 
 ## Report and approval
 
@@ -59,5 +54,5 @@ Use the survey sizes as the sizes before deletion. After deletion, run `df -h /`
 - All Docker commands, including usage surveys and cleanup.
 - Claude Desktop and `~/Library/Application Support/Claude`. Claude in Chrome needs the app's `chrome-native-host` helper.
 - Browser caches and data, including `~/Library/Caches/Google` and Safari data. Report their sizes as out of scope.
-- Active project environments such as `.venv` and `node_modules`, agent configuration (`~/.claude`, `~/.codex`, `~/.gemini`), and current JetBrains version directories.
+- Active project environments such as `.venv` and `node_modules`, and agent configuration (`~/.claude`, `~/.codex`, `~/.gemini`).
 - User files in Documents, Desktop, Downloads, Photos, or elsewhere.

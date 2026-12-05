@@ -62,10 +62,6 @@ ai_mcp_servers:
   - name: context7
     command: npx
     args: ["-y", "@upstash/context7-mcp@latest"]
-  # PyCharm sets this port itself and can change it after an update.
-  # Check the port in Settings > Tools > MCP Server.
-  - name: pycharm
-    url: "http://127.0.0.1:64462/stream"
   - name: terraform
     command: docker
     args: ["run", "-i", "--rm", "hashicorp/terraform-mcp-server"]
