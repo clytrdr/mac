@@ -14,7 +14,7 @@ Review the files and directories from the user request. Then apply approved fixe
    In a git repository, list the files with `git ls-files --cached --others --exclude-standard -- <directory>`.
    This command leaves out git-ignored files.
    Outside a git repository, list all files. Include dotfiles such as `.gitignore`.
-   In both cases, exclude generated and vendored directories (`.git/`, `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `dist/`, `build/`, `coverage/`, `vendor/`, `.idea/`, caches), lock files, and binaries.
+   In both cases, exclude generated and vendored directories (`.git/`, `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `__marimo__/`, `dist/`, `build/`, `coverage/`, `vendor/`, `.idea/`, caches), lock files, and binaries.
    Match excluded directory names exactly. For example, exclude `.git/`, but keep `.gitignore`,
    `.gitattributes`, and `.github/`.
    Keep text files only: source code, configuration, scripts, templates, and documentation such as Markdown.
@@ -28,7 +28,7 @@ Review the files and directories from the user request. Then apply approved fixe
 
    | File type | Reference |
    | --- | --- |
-   | `.py`, `.pyi`, `.ipynb` | `references/python.md` |
+   | `.py`, `.pyi` | `references/python.md` |
    | `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` | `references/typescript.md` |
    | `.html`, `.htm` | `references/html.md` |
    | `Dockerfile`, `Dockerfile.*`, `*.dockerfile`, `compose*.yaml`, `compose*.yml`, `docker-compose*.yaml`, `docker-compose*.yml`, `cloudbuild.yaml`, `.dockerignore`, `.gcloudignore` | `references/docker.md` |
@@ -40,9 +40,7 @@ Review the files and directories from the user request. Then apply approved fixe
    Apply the simplification checks described below.
    Check that the code follows the conventions of the neighboring code.
    Apply the checks from the references.
-   Check English comments, docstrings, and prose. If a sentence is hard to read, report it as a nit and suggest a plain rewrite.
-   Review notebook code cells as code and Markdown cells as prose.
-   Ignore outputs.
+   Check English comments, docstrings, and documentation. If a sentence is hard to read, report it as a nit and suggest a plain rewrite.
    Do not fix anything during this pass.
 6. Group findings by file and severity:
    - **major**: a bug, a security problem, data loss, or a behavior that does not match the intent.
@@ -50,12 +48,10 @@ Review the files and directories from the user request. Then apply approved fixe
    - **nit**: a small style or wording point. Fixing it is optional.
 
    In each severity, list the most serious findings first.
-   Provide a concrete suggestion and a location for each finding: a line number, or a cell index and line for notebooks.
+   Provide a concrete suggestion and a line number for each finding.
    Explicitly report when a file has no findings.
 7. Present all actionable findings together and ask which fixes to apply. Wait for explicit approval.
 8. Apply only approved fixes.
-   For notebooks, use a notebook-aware editor when available and change one cell at a time.
-   If no notebook-aware editor is available, keep the notebook JSON structure intact and edit cell source only.
    Report each modified file and the findings addressed.
 
 ## Simplification checks
@@ -87,7 +83,6 @@ Prefer explicit code to compact code.
 - Review first, fix later. Never apply a fix without explicit user approval.
 - Fix the root cause of each problem. Do not add suppression comments (`# noqa`, `# type: ignore`, `// @ts-ignore`, `eslint-disable`) unless the user asks for them. If the user asks for suppression, state the reason for the suppression in the report.
 - Preserve the file style unless a finding targets style.
-- In notebooks, edit cell source only. Do not change cell types, execution counts, outputs, or metadata.
 - If a reference file asks you to use a tool that is not available, report this once and continue the review.
 - Report skipped files (binary, credential, excluded, unreadable) explicitly.
 - Do not commit changes. Leave changes for the user to review.
