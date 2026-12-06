@@ -1,91 +1,54 @@
 # Python test reference (pytest)
 
-Applies to `.py` test files.
+Applies to `.py` test files in projects that use pytest.
 
 ## Running Tests
 
-Run the tests: `pytest tests/path/to/test_file.py`. Do not pass `-n auto`.
-The sandbox blocks xdist workers. The run hangs.
-If the project configuration adds `-n`, pass `-n 0`.
+Run `pytest tests/path/to/test_file.py`. Do not pass `-n auto`; the sandbox blocks xdist workers and hangs. Pass `-n 0` if the project configuration adds `-n`.
 
-## Suppression Comments
+## Conventions
 
-Do not add `# noqa` or `# type: ignore`. Fix the root cause.
-Exception: use `# type: ignore` when a test passes a value of the wrong type on purpose.
-
-## Test Selection
-
-- Do not write a test that expects `AssertionError`. `assert` statements document invariants and narrow types. They are not runtime behavior.
-- Use `@pytest.mark.parametrize` instead of asserting inside a loop.
-
-## Test Organization
-
-- Mirror the source code structure under `tests/`.
-- Create one test class per function (`Test<FunctionName>`, such as `TestParseOrder` for `parse_order`) or per class (`Test<ClassName>`).
-- Name each test `test_<condition>_<expected_result>` (for example, `test_empty_input_returns_none`). Rename tests with names like `test_1`, `test_success`, or `test_basic`.
-- Add a docstring only for context that the name cannot hold, such as why a setup is needed or a related bug. Remove docstrings that only repeat the test name.
+- No `# noqa` or `# type: ignore`. Exception: `# type: ignore` when intentionally passing a wrong type.
+- Do not test for `AssertionError` (`assert` checks invariants, not runtime behavior).
+- Use `@pytest.mark.parametrize` instead of asserting in a loop.
+- Mirror source paths under `tests/`.
+- Create one class per function (`Test<FunctionName>`, e.g., `TestParseOrder`) or per class (`Test<ClassName>`).
+- Name tests `test_<condition>_<expected_result>` (e.g., `test_empty_input_returns_none`).
 
 ## Database Tests (TortoiseORM)
 
-Apply this section only in a project that uses TortoiseORM and defines the `db` fixture in `tests/conftest.py`.
+Apply only when the project uses TortoiseORM and defines `db` in `tests/conftest.py`.
 
-- Use the `db` fixture in `tests/conftest.py`. Add `@pytest.mark.usefixtures("db")` to the test class. Use async test methods.
-- To load standard test data (Company, Market, and OrderStatus), use the `seed_data` fixture instead of `db`: `@pytest.mark.usefixtures("seed_data")`. `seed_data` depends on `db`. Use `db` alone when a minimal setup is clearer.
-- For per-class setup, use an `autouse` fixture that takes `db` or `seed_data` as an argument:
+- Add `@pytest.mark.usefixtures("db")` to the test class and use async test methods. Plain `@pytest.fixture` on `async def` and unmarked async tests assume `pytest-asyncio` with `asyncio_mode = "auto"`; in `strict` mode, use `@pytest_asyncio.fixture` and `@pytest.mark.asyncio`.
+- If `tests/conftest.py` defines a seed fixture depending on `db` (such as `seed_data`), use it when standard seed data is needed. Use `db` alone when a minimal setup is clearer.
+- For per-class setup, pass `db` or the seed fixture into an `autouse` fixture so it runs after the database exists (then the class does not need `usefixtures`):
 
   ```python
   @pytest.fixture(autouse=True)
   async def _setup(self, seed_data):
-      self.diary_row = await _create_diary()
+      self.item = await _create_item()
   ```
 
-  Autouse fixtures run before the fixtures in `usefixtures`.
-  If `_setup` does not take `db` or `seed_data`, it runs before the database exists.
-  If `_setup` takes one of them, the class does not need `usefixtures`.
-- Never mock database models. Exception: patch a model method to make a database error happen.
+- Never mock database models. Exception: patch a model method to trigger a database error.
 
 ## Router Tests (FastAPI)
 
-Apply this section only in a project that uses FastAPI.
+Apply only in FastAPI projects.
 
-- Create a minimal `FastAPI` app and include the router at the module level.
+- Create a minimal `FastAPI` app and include the router at module level.
 - Without database access, use `TestClient` and synchronous test methods.
-- With database access, use `httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver")` and async test methods.
-- Assert on `response.status_code` and `response.json()`.
+- With database access, use `async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:` and async test methods (match the project's `pytest-asyncio` mode).
+- Assert on `response.status_code` and the response body (`response.json()` for JSON responses).
 
 ## Mocking
 
-### Patch targets
-
-- Use `@patch.object` for methods of a class.
-- Use `new_callable=AsyncMock` for async methods: `@patch.object(Cls, "method", new_callable=AsyncMock)`.
-- Use `@patch` with a string literal for imported module-level names, such as client classes, helpers, or config objects:
+- Use `@patch.object` for class methods, with `new_callable=AsyncMock` for async methods: `@patch.object(Cls, "method", new_callable=AsyncMock)`.
+- Use `@patch("pkg.module.Name")` with a string literal for imported module-level names. Never use f-strings or `@patch.object(module, "Name")`.
+- Assert on the patched mock, not through type-annotated attributes of the unit under test (type checkers reject mock assert methods on real types).
+- Use `assert_called_once_with(...)` only when checking every argument. Do not use `assert_called_with()` (it checks only the last call without call count and requires all arguments). For partial checks, verify call count and unpack `call_args`:
 
   ```python
-  @patch("mypackage.clients.slack.WebClient")
+  mock_request.assert_called_once()
+  _, kwargs = mock_request.call_args
+  assert kwargs["json"]["status"] == "active"
   ```
-
-- Do not build the path with an f-string (`@patch(f"{SlackClient.__module__}.WebClient")`).
-  Do not use `@patch.object(module_object, "WebClient")`.
-  A string literal shows the full patch target in one place. It is easy to read and to search.
-
-### Assertions on mocks
-
-Assert on the mock that the test created. Do not assert through attributes annotated with real types.
-A type checker sees the real type. It reports that the assert method does not exist on that type.
-
-```python
-# Good: mock_storage_cls is the patched class.
-mock_storage_cls.return_value.upload_file.assert_called_once_with(...)
-
-# Bad: _storage_client is annotated as StorageClient.
-handler._storage_client.upload_file.assert_called_once_with(...)
-```
-
-Use `assert_called_once_with(...)` only when the test checks every argument.
-To check some of the arguments, unpack `call_args` and assert on single fields. Do not use `assert_called_with()`:
-
-```python
-_, kwargs = mock_request.call_args
-assert kwargs["json"]["OrderType"] == "Limit"
-```
