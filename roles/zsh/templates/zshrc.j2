@@ -1,7 +1,8 @@
 # --- Homebrew Environment ---
 # Sets PATH, HOMEBREW_PREFIX, and adds Homebrew's Zsh completions to fpath.
 # fpath must be set before `compinit` is called.
-if [ -x /opt/homebrew/bin/brew ]; then
+# Skip this when .zprofile already loaded the Homebrew environment.
+if [[ -z "$HOMEBREW_PREFIX" && -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
@@ -81,11 +82,15 @@ RPROMPT=''
 PS1='%F{green}%n@%m%f: %F{cyan}%~%f \$ %F{red}$(__git_ps1 "(%s)")%f '
 
 # --- Conda Integration ---
-# Defines the `conda` shell function, so that `conda activate` works.
+# Load Conda only when the user runs `conda`.
+# This avoids running the slow Conda hook on every shell start.
 # Ansible manages this file, so do not run `conda init` for zsh.
-# This must come after PS1 is set. Conda adds the environment name to PS1.
-if command -v conda &> /dev/null; then
-  eval "$(conda shell.zsh hook)"
+if (( $+commands[conda] )); then
+  conda() {
+    unfunction conda
+    eval "$(command conda shell.zsh hook)"
+    conda "$@"
+  }
 fi
 
 # --- History Configuration ---
