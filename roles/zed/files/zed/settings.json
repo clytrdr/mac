@@ -38,6 +38,7 @@
   },
   "file_scan_exclusions": [
     "...",
+    "**/*.egg-info",
     "**/.angular",
     "**/.ansible",
     "**/.antigravitycli",
