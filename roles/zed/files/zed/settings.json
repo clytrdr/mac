@@ -49,6 +49,7 @@
     "**/.terraform",
     "**/.venv",
     "**/.wrangler",
+    "**/__marimo__",
     "**/__pycache__",
     "**/dist",
     "**/node_modules"
