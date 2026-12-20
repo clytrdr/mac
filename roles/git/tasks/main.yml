@@ -18,6 +18,7 @@
   loop:
     - { name: 'core.excludesFile', value: "{{ ansible_facts.env.HOME }}/.gitignore_global" }
     - { name: 'init.defaultBranch', value: 'main' }
+    - { name: 'fetch.prune', value: 'true' }
     - { name: 'user.name', value: "{{ git_user }}", secret: true }
     - { name: 'user.email', value: "{{ git_mail }}", secret: true }
     - { name: 'alias.pushall', value: '!git push --all && git push --tags' }
