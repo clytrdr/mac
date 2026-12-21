@@ -42,6 +42,7 @@
     "**/.angular",
     "**/.ansible",
     "**/.antigravitycli",
+    "**/.cloudflare",
     "**/.idea",
     "**/.mypy_cache",
     "**/.pytest_cache",
